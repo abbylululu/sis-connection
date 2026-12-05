@@ -2,6 +2,14 @@
 
 用于验证 Next.js TypeScript → Supabase 数据库 → GitHub → Vercel 部署的通用测试项目。
 
+## 项目地址
+
+- 线上测试页：https://sis-connection.vercel.app
+- GitHub：https://github.com/abbylululu/sis-connection
+- Vercel：https://vercel.com/lululumi/sis-connection
+
+Vercel 已连接 GitHub 仓库，推送 `main` 分支会触发生产部署。Production 和 Preview 的 Supabase 公开连接配置已在 Vercel 单独设置。
+
 ## 本地配置
 
 1. `npm install`。
