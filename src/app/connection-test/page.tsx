@@ -70,7 +70,7 @@ export default function Home() {
 
   return (
     <main className={styles.main}>
-      <header><span className={styles.eyebrow}>SIS CONNECTION · 环境验证</span>
+      <header><span className={styles.eyebrow}>curious · 环境验证</span>
         <h1>连接，从这里开始。</h1>
         <p>写入一条测试消息，验证 Next.js 与 Supabase 的连接。</p>
         <p><Link href="/identity">进入身份与私人空间 →</Link></p>

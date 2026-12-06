@@ -4,7 +4,7 @@
 
 > 本次界面已迁移为“有点好奇”。先阅读 [本地打开与页面说明](LOCAL-START.md)。首页为发现页，原数据库测试页在 `/connection-test`。下文保留原项目的数据库与访谈配置记录。
 
-# SIS Connection
+# curious
 
 基于 Next.js、Supabase 和 Vercel，逐步实现多会话 AI 访谈、分层记忆与用户批准的画像。首页保留数据库连接测试入口。
 

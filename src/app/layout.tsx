@@ -4,7 +4,7 @@ import "./curious.css";
 import { AppShell } from "@/components/curious/app-shell";
 
 export const metadata: Metadata = {
-  title: "有点好奇 · 先有话聊，再一起出发",
+  title: "curious · 有点好奇 · 先有话聊，再一起出发",
   description: "从一个小故事开始认识彼此。轻松表达自己，带着好奇去见面。",
 };
 
