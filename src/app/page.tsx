@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { getSupabase, isConfigured, readMessages, type TestMessage } from "@/lib/supabase";
 import styles from "./page.module.css";
 
@@ -72,6 +73,7 @@ export default function Home() {
       <header><span className={styles.eyebrow}>SIS CONNECTION · 环境验证</span>
         <h1>连接，从这里开始。</h1>
         <p>写入一条测试消息，验证 Next.js 与 Supabase 的连接。</p>
+        <p><Link href="/identity">进入身份与私人空间 →</Link></p>
       </header>
       <section className={styles.card}>
         <div className={styles.sectionTitle}><h2>数据库连接</h2><span className={styles.badge}>{isConfigured ? "已配置" : "待配置"}</span></div>
