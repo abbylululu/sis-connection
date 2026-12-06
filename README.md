@@ -50,7 +50,36 @@
 
 验证：SQL Editor 运行 `supabase/tests/002_interview_persistence.sql`，覆盖多场恢复、防重、版本冲突、结束后锁定、越权读写与未登录拒绝，全部合成数据在事务结束时回滚。`npm run check:interview-api` 检查未登录、跨站、伪造字段和无效参数，不创建账号或数据；可用 `INTERVIEW_TEST_ORIGIN` 指定服务地址。代码检查使用 `npm run lint`、`npx tsc --noEmit`、`npm run test:auth` 和生产构建。
 
-当前状态：第 2 步迁移已应用到 `sis-connect`，SQL 持久化和隔离测试、接口边界测试、Lint、TypeScript、身份回归测试及生产构建均已通过。浏览器实测完成创建、保存、刷新恢复、旧页面冲突拒绝、结束和回看，保留一场“功能验收 · 示例访谈”便于检查。等待本步骤用户验收，通过后再接入 AI 追问。
+第 2 步已完成验收，用户已授权实施第 3 步。此前的 SQL 测试 `002_interview_persistence.sql` 适用于第 2 步迁移后的固定问题流程；应用第 3 步后，使用下面的 `003_ai_followups.sql` 验证新流程。
+
+## MVP 第 3 步：工作记忆与 DeepSeek 追问
+
+模型通过 `@ai-sdk/deepseek` **直连** `https://api.deepseek.com/v1`，不使用 Vercel AI Gateway。默认模型为 `deepseek-flash`，关闭思考模式，使用 JSON 输出及 Zod 校验。可通过服务端 `INTERVIEW_MODEL_ID` 指定兼容的 DeepSeek chat 模型；当前模型名及 JSON 能力见 [DeepSeek 官方文档](https://api-docs.deepseek.com/) 和 [JSON Output](https://api-docs.deepseek.com/guides/json_mode/)。
+
+本地 `.env.local` 需要 `DEEPSEEK_API_KEY` 和 `SUPABASE_SECRET_KEY`；它们只供服务端使用，不得加 `NEXT_PUBLIC_` 前缀、返回浏览器、写入日志或提交 Git。Supabase secret key 可绕过 RLS，因此仅在身份和会话归属已验证后调用两个专用 AI 事务函数，不附带浏览器 Cookie。部署到 Vercel 时也需要单独配置这两个服务端环境变量；本地配置不会随 Git 推送上传。
+
+按顺序应用 `supabase/migrations/202612060003_ai_followups.sql` 一次，然后在 SQL Editor 执行 `supabase/tests/003_ai_followups.sql`。测试用合成用户和数据检查任务恢复及权限，最后全部回滚，不创建真实匿名账号。
+
+三层记忆在本步骤中的分工：
+
+- **情节记忆**：`interview_turns` 完整保存每次原始问题、回答和生成的下一题，裁剪上下文不会改动原始问答。
+- **工作记忆**：从当前用户、当前访谈最近最多 6 轮问答构建，每条较早回答最多 2000 字符，最新回答完整保留；序列化上下文最多 24000 字符，超出时丢弃最早上下文。截断会显式标记；不把其他用户或其他访谈混入提示。每个生成任务在 `ai_jobs.input_snapshot` 保存不可变的输入快照，重试复用同一快照、提示版本和模型。
+- **语义记忆**：本步骤不改写 `user_memory_state`，长期事实提炼在第 4 步接入。AI 问题也不作为关于用户的事实或批准画像。
+
+保存回答的事务同时创建 pending 任务，立即返回，随后页面调用 `POST /api/interviews/:id/followup`，请求体只有 `{ expectedVersion }`。模型调用最长 25 秒，不自动重试；每项任务最多尝试 3 次，每个身份每小时最多 30 次生成尝试。数据库先锁定会话，再用 60 秒租约防止重复执行；服务停止或网络中断后可重新读取并显式重试。任务重试可能再次产生模型费用，但不会重复保存回答或覆盖已生成的问题。
+
+只有 `service_role` 可以领取和提交生成结果，普通用户不能通过 RPC 伪造下一题。提交检查租约、会话状态和版本；访谈已结束、租约过期或版本变化时丢弃迟到结果。成功保存追问也会增加会话版本；结束访谈会取消未完成任务。生成失败保留原始回答并显示可恢复状态，不用固定问题冒充 AI 输出。页面在任务运行时查询状态，读取请求不会触发模型费用；没有后台定时执行器，pending 任务在页面保存后或用户点击继续时执行。
+
+每场最多 12 轮，可在保存一条回答后随时结束。第 2 步已结束的访谈保持原状；旧访谈尚未回答的固定问题仍可继续回答，之后进入 AI 追问流程。旧流程中已答完三题、没有待回答问题的访谈可以结束，再新建 AI 访谈。
+
+验收：
+
+1. 新建访谈，输入一段具体故事，保存后确认追问承接回答，而非固定题目。
+2. 继续回答一轮，确认 AI 参考最近问答；刷新或重新打开后，回答与追问保持不变。
+3. 模型不可用时确认“回答已保存”，并可单独重试追问；重试不增加重复回答。
+4. 结束访谈后回看，确认不会继续生成或写入追问。
+
+验证命令：`npm run lint`、`npx tsc --noEmit`、`npm run test:auth`、`npm run test:memory`、`npm run check:interview-api` 和生产构建。`test:memory` 覆盖上下文隔离、预算、原始数据不变和无效/重复输出；SQL 测试覆盖回答持久化、重试输入不变、过期租约、最后一次尝试超时、迟到结果、12 轮上限及普通用户不能写 AI 结果。
 
 ## 项目地址
 

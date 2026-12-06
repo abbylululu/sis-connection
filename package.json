@@ -11,10 +11,12 @@
     "check:identity": "node --env-file=.env.local scripts/check-identity.mjs",
     "check:interview-api": "node scripts/check-interview-api.mjs",
     "test:auth": "node --test tests/auth-errors.test.mjs",
+    "test:memory": "node --test tests/working-memory.test.mjs",
     "dev:compat": "WATCHPACK_POLLING=true next dev --webpack --hostname 127.0.0.1"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.115",
+    "@ai-sdk/deepseek": "^3.0.94",
     "@ai-sdk/google": "^4.0.133",
     "@ai-sdk/openai": "^4.0.130",
     "@ai-sdk/react": "^4.0.196",

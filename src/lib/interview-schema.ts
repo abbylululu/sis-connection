@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const MAX_INTERVIEW_TURNS = 12;
+
 export const createInterviewSchema = z.object({
   requestId: z.uuid(),
   title: z.string().trim().min(1).max(120),
@@ -34,4 +36,11 @@ export type InterviewTurn = {
   next_question: string | null;
   created_at: string;
 };
-export type InterviewDetail = { session: InterviewSession; turns: InterviewTurn[] };
+export type FollowupJob = {
+  id: string;
+  status: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+  attempts: number;
+  errorCode: string | null;
+  retryable: boolean;
+};
+export type InterviewDetail = { session: InterviewSession; turns: InterviewTurn[]; followup: FollowupJob | null };

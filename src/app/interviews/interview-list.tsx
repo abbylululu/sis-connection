@@ -57,7 +57,7 @@ export function InterviewList() {
   return (
     <main className={styles.main}>
       <nav className={styles.nav} aria-label="页面导航"><Link href="/">SIS CONNECTION</Link><Link href="/identity">我的身份 ↗</Link></nav>
-      <header className={styles.header}><span className={styles.eyebrow}>留下一段关于自己的故事</span><h1>每次聊一点，慢慢了解你。</h1><p>从三个问题开始，记录具体的经历与想法。<br />每次保存的回答都会留在这里，下次回来可以继续。</p></header>
+      <header className={styles.header}><span className={styles.eyebrow}>留下一段关于自己的故事</span><h1>每次聊一点，慢慢了解你。</h1><p>从一段具体的经历开始，让追问随着你的回答展开。<br />每次保存的回答都会留在这里，下次回来可以继续。</p></header>
       {error && <p className={styles.error} role="alert">{error} <Link href="/identity">检查我的身份</Link></p>}
       <section className={styles.card}>
         <h2>开始一场新访谈</h2>
